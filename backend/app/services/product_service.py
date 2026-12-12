@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.core.config import get_settings
 from app.core.errors import ConflictError, NotFoundError
+from app.db.helpers import escape_like
 from app.models.category import Category
 from app.models.inventory import Inventory
 from app.models.product import Product
@@ -13,10 +14,6 @@ from app.schemas.product import (
     ProductOut,
     ProductUpdate,
 )
-
-
-def _escape_like(term: str) -> str:
-    return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 def to_product_out(product: Product) -> ProductOut:
@@ -111,7 +108,7 @@ def list_products(
     if low_stock_only:
         stmt = stmt.where(Inventory.quantity_on_hand <= Product.low_stock_threshold)
     if search and search.strip():
-        pattern = f"%{_escape_like(search.strip())}%"
+        pattern = f"%{escape_like(search.strip())}%"
         stmt = stmt.where(
             or_(
                 Product.name.ilike(pattern, escape="\\"),

@@ -138,19 +138,19 @@ CREATE INDEX idx_order_items_product_id ON order_items (product_id);
 
 ### Phase 4: Orders
 
-* [ ] **4.1 Place order endpoint with locking and ACID transaction plan**
+* [x] **4.1 Place order endpoint with locking and ACID transaction plan**
   Implement `POST /api/orders` following Section 8.6: validate positive integer quantities, merge duplicate products, sort by `product_id` ascending, lock `inventory` rows (`SELECT ... FOR UPDATE`), verify existence and `is_active`, verify stock sufficiency (returning 409 listing all short products with requested and available quantities), create the `pending` order and `order_items` with server price snapshots and `line_total`, deduct stock, compute `total_amount` and `order_number`, and commit.
   How to test: Place a valid multi item order and verify order items, unit price snapshots, `total_amount`, `order_number`, and reduced inventory; then place an order with insufficient stock on one item and verify 409 lists the short product and no rows or stock deductions are saved.
 
-* [ ] **4.2 Order list and order detail endpoints**
+* [x] **4.2 Order list and order detail endpoints**
   Implement `GET /api/orders` (newest first, status filter, order number or customer name search, pagination) and `GET /api/orders/{id}` returning full order metadata, timestamps, and line items.
   How to test: Place two orders, test status filtering, customer or order number search, pagination on `GET /api/orders`, and confirm `GET /api/orders/{id}` returns all items, unit prices, line totals, and UTC timestamps.
 
-* [ ] **4.3 Complete and cancel order endpoints**
+* [x] **4.3 Complete and cancel order endpoints**
   Implement `POST /api/orders/{id}/complete` and `POST /api/orders/{id}/cancel` locking the `orders` row first, enforcing `pending` status (409 otherwise), recording `completed_at` on completion without changing stock, and locking `inventory` rows in ascending `product_id` order to restore stock and set `cancelled_at` on cancellation.
   How to test: Complete a pending order and confirm status and `completed_at` update with unchanged stock; cancel another pending order and confirm status, `cancelled_at`, and restored stock; attempt to cancel a completed or already cancelled order and verify 409.
 
-* [ ] **4.4 Order Atomicity and Isolation automated test suite (Sections 14.1 and 14.3)**
+* [x] **4.4 Order Atomicity and Isolation automated test suite (Sections 14.1 and 14.3)**
   Write real PostgreSQL concurrency and failure injection tests covering: 14.1 item 1 (3 items, 3rd short), 14.1 item 2 (forced error mid order), 14.1 item 4 (forced error mid cancellation), 14.3 item 1 (2 simultaneous orders for 1 remaining unit), 14.3 item 2 (many concurrent orders for 10 units), 14.3 item 3 (2 simultaneous cancels), 14.3 item 4 (opposite product order deadlock avoidance), and 14.3 item 5 (simultaneous cancel and complete).
   How to test: Run `pytest backend/tests/test_order_acid.py` against real PostgreSQL and confirm all 8 tests pass with exact stock counts and zero deadlock errors.
 

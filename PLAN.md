@@ -116,23 +116,23 @@ CREATE INDEX idx_order_items_product_id ON order_items (product_id);
 
 ### Phase 3: Products and Inventory
 
-* [ ] **3.1 Categories list and create endpoints**
+* [x] **3.1 Categories list and create endpoints**
   Implement `GET /api/categories` and `POST /api/categories` in the service and route layers with blank string rejection (422) and duplicate category name rejection (409).
   How to test: Call `POST /api/categories` via `/docs` to create a category, repeat the same name to verify 409 conflict, send whitespace only to verify validation failure, and call `GET /api/categories` to see the saved row.
 
-* [ ] **3.2 Product creation with atomic inventory row and duplicate SKU test**
+* [x] **3.2 Product creation with atomic inventory row and duplicate SKU test**
   Implement `POST /api/products` creating the product and its one to one `inventory` row in a single service transaction, plus automated Atomicity test 14.1 item 3 proving a duplicate SKU leaves neither a product row nor an inventory row.
   How to test: Run `pytest` for Section 14.1 item 3, then create a valid product via `POST /api/products` and confirm both `products` and `inventory` contain the new rows.
 
-* [ ] **3.3 Product listing, search, filtering, pagination, and detail endpoints**
+* [x] **3.3 Product listing, search, filtering, pagination, and detail endpoints**
   Implement `GET /api/products` (text search on name and SKU, category filter, low stock only filter, include inactive option, pagination) and `GET /api/products/{id}` returning product fields joined with `quantity_on_hand`.
   How to test: Create two products in different categories (one low stock, one normal) and test `GET /api/products` with search, category, low stock, pagination, and `GET /api/products/{id}` queries in `/docs` or `pytest`.
 
-* [ ] **3.4 Product edit and soft deactivation endpoints**
+* [x] **3.4 Product edit and soft deactivation endpoints**
   Implement `PUT /api/products/{id}` (updating product metadata inside one transaction without altering stock) and `DELETE /api/products/{id}` (setting `is_active` to false while preserving stock and order history).
   How to test: Edit a product via `PUT /api/products/{id}` and verify stock is unchanged; call `DELETE /api/products/{id}` and verify the product is hidden from default `GET /api/products` but visible when inactive products are included.
 
-* [ ] **3.5 Inventory stock adjustment endpoint**
+* [x] **3.5 Inventory stock adjustment endpoint**
   Implement `POST /api/products/{id}/stock_adjustment` locking the `inventory` row (`SELECT ... FOR UPDATE`), applying a positive or negative integer adjustment inside one transaction, returning the updated quantity, and returning 409 if the result would drop below zero.
   How to test: Send `+5` and then `minus 2` adjustments to confirm updated stock, then send a negative adjustment larger than current stock to verify 409 and unchanged database stock.
 

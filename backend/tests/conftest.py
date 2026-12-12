@@ -10,8 +10,10 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from alembic import command
 from app.core.config import normalize_postgres_url
+from app.core.security import create_access_token, hash_password
 from app.db.session import build_engine, get_db
 from app.main import app
+from app.models.user import User
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 load_dotenv(BACKEND_DIR / ".env", override=False)
@@ -73,3 +75,24 @@ def client(test_session_factory: sessionmaker[Session]):
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def admin_user(db_session: Session) -> User:
+    user = User(
+        email="admin@stockflow.local",
+        password_hash=hash_password("AdminPass123!"),
+        full_name="Test Admin",
+        role="administrator",
+        is_active=True,
+    )
+    db_session.add(user)
+    db_session.commit()
+    db_session.refresh(user)
+    return user
+
+
+@pytest.fixture()
+def auth_headers(admin_user: User) -> dict[str, str]:
+    token = create_access_token(admin_user.id, admin_user.role)
+    return {"Authorization": f"Bearer {token}"}

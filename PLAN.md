@@ -96,21 +96,21 @@ CREATE INDEX idx_order_items_product_id ON order_items (product_id);
   Define the six SQLAlchemy models (`users`, `categories`, `products`, `inventory`, `orders`, `order_items`) and generate the Alembic migration creating all tables, check constraints, unique constraints, `RESTRICT` foreign keys, and indexes.
   How to test: Run `alembic upgrade head`, then inspect tables and constraints in PostgreSQL (`psql` `\d+` on each table) to confirm every constraint and index exists.
 
-* [ ] **1.3 Direct PostgreSQL database constraint tests (Section 14.2 items 1, 2, 3)**
+* [x] **1.3 Direct PostgreSQL database constraint tests (Section 14.2 items 1, 2, 3)**
   Write pytest tests against real PostgreSQL that insert invalid records directly with SQL, bypassing the API: negative stock, zero order item quantity, invalid order status, mismatched line total, and missing product foreign key.
   How to test: Run `pytest backend/tests/test_db_constraints.py` and verify every invalid write raises a PostgreSQL integrity or check error.
 
 ### Phase 2: Backend Base
 
-* [ ] **2.1 Configuration, database sessions, standard JSON error format, and health endpoint**
+* [x] **2.1 Configuration, database sessions, standard JSON error format, and health endpoint**
   Add environment settings loader, SQLAlchemy session dependency (Read Committed isolation, UTC timestamps, no route commits), global exception handlers returning one consistent JSON error structure without stack traces, CORS restricted to the configured frontend origin, and `GET /api/health`.
   How to test: Start FastAPI with `uvicorn` and open `GET /api/health` in a browser or HTTP client; confirm HTTP 200 confirming API and database connectivity, and verify a broken database URL returns the standard 500 JSON error without tracebacks.
 
-* [ ] **2.2 Password hashing, JWT authentication, login, and current user endpoints**
+* [x] **2.2 Password hashing, JWT authentication, login, and current user endpoints**
   Implement secure password hashing, JWT creation and expiry validation, active user auth dependency enforcing bearer tokens on all protected routes, `POST /api/auth/login`, and `GET /api/auth/me`.
   How to test: Run auth tests with `pytest`, then call `GET /api/auth/me` without a token to confirm 401, log in via `POST /api/auth/login` with invalid credentials to confirm generic 401, and call `GET /api/auth/me` with a valid token to confirm 200.
 
-* [ ] **2.3 Administrator seed script**
+* [x] **2.3 Administrator seed script**
   Add an idempotent seed command reading initial administrator email and password from environment variables, normalizing email to lowercase, and storing only the password hash.
   How to test: Run the seed command twice in a row, confirm the second run does not fail or duplicate the user, and log in at `POST /api/auth/login` using the seeded credentials.
 

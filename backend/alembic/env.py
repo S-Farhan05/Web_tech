@@ -17,11 +17,12 @@ if config.config_file_name is not None:
 env_path = Path(__file__).resolve().parents[1] / ".env"
 load_dotenv(env_path, override=False)
 
-database_url = os.environ.get("DATABASE_URL", "")
-if database_url.startswith("postgresql://"):
-    database_url = database_url.replace("postgresql://", "postgresql+psycopg://", 1)
-if database_url:
-    config.set_main_option("sqlalchemy.url", database_url)
+if not config.get_main_option("sqlalchemy.url"):
+    database_url = os.environ.get("DATABASE_URL", "")
+    if database_url.startswith("postgresql://"):
+        database_url = database_url.replace("postgresql://", "postgresql+psycopg://", 1)
+    if database_url:
+        config.set_main_option("sqlalchemy.url", database_url)
 
 target_metadata = Base.metadata
 

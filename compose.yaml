@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: stockflow_db
+    env_file:
+      - ./backend/.env
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - stockflow_pgdata:/var/lib/postgresql/data
+      - ./backend/docker/init_test_db.sql:/docker-entrypoint-initdb.d/init_test_db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  stockflow_pgdata:

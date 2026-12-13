@@ -156,13 +156,13 @@ CREATE INDEX idx_order_items_product_id ON order_items (product_id);
 
 ### Phase 5: Dashboard Endpoint
 
-* [ ] **5.1 Dashboard summary endpoint**
+* [x] **5.1 Dashboard summary endpoint**
   Implement `GET /api/dashboard/summary` returning active product count, total active units in stock, pending order count, completed order count, low stock active product count and list, total sales amount across completed orders only, and recent orders.
   How to test: Run automated tests and compare `GET /api/dashboard/summary` output against direct SQL queries after placing, completing, and cancelling sample orders and deactivating a product.
 
 ### Phase 6: Remaining ACID and Durability Verification
 
-* [ ] **6.1 Consistency invariants and Durability verification tests (Sections 14.2 items 4, 5 and 14.4)**
+* [x] **6.1 Consistency invariants and Durability verification tests (Sections 14.2 items 4, 5 and 14.4)**
   Add automated tests verifying that after mixed orders and cancellations every order total equals the sum of its line totals and no stock is negative (14.2 item 4), product price updates do not change past order totals (14.2 item 5), code path review confirms success returns only after commit (14.4 item 3), and documented manual steps verify survival across backend and PostgreSQL service restarts (14.4 items 1, 2).
   How to test: Run the full `pytest` suite, then place an order, restart both `uvicorn` and the PostgreSQL service, and query `GET /api/orders/{id}` to confirm the order and reduced stock persist.
 

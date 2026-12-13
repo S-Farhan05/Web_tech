@@ -1,69 +1,306 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { AlertCircle, Plus, RefreshCw } from "lucide-react";
+
+import { AppShell } from "@/components/app-shell";
+import { AuthGuard } from "@/components/auth-guard";
+import { OrderStatusBadge } from "@/components/order-status-badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { ApiError, apiRequest } from "@/lib/api";
+import { formatDateTime, formatMoney } from "@/lib/format";
+import type { DashboardSummary, User } from "@/lib/types";
+
+function SummaryMetricCard({
+  label,
+  value,
+  tone = "default",
+}: {
+  label: string;
+  value: string | number;
+  tone?: "default" | "warning";
+}) {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <Card>
+      <CardContent className="pt-5 pb-5 space-y-1">
+        <p className="text-sm text-muted-foreground">{label}</p>
+        <p
+          className={`text-2xl font-semibold tracking-tight tabular-nums ${
+            tone === "warning" ? "text-amber-700" : "text-foreground"
+          }`}
+        >
+          {value}
+        </p>
+      </CardContent>
+    </Card>
   );
+}
+
+function DashboardContent({ user }: { user: User }) {
+  const [summary, setSummary] = useState<DashboardSummary | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshTick, setRefreshTick] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+
+  const reload = useCallback(() => {
+    setLoading(true);
+    setRefreshTick((t) => t + 1);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<DashboardSummary>("/api/dashboard/summary")
+      .then((data) => {
+        if (!active) return;
+        setSummary(data);
+        setError(null);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(
+          err instanceof ApiError
+            ? err.message
+            : "Could not load dashboard summary."
+        );
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [refreshTick]);
+
+  return (
+    <AppShell
+      user={user}
+      title="Dashboard"
+      actions={
+        <>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={reload}
+            disabled={loading}
+          >
+            <RefreshCw className="size-4" />
+            <span>Refresh</span>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/products/new">
+              <Plus className="size-4" />
+              <span>Add product</span>
+            </Link>
+          </Button>
+          <Button asChild size="sm">
+            <Link href="/orders/new">
+              <Plus className="size-4" />
+              <span>New order</span>
+            </Link>
+          </Button>
+        </>
+      }
+    >
+      {error ? (
+        <Alert variant="destructive">
+          <AlertCircle className="size-4" />
+          <AlertDescription className="flex items-center justify-between gap-4 w-full">
+            <span>{error}</span>
+            <Button type="button" variant="outline" size="sm" onClick={reload}>
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : loading || !summary ? (
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+          </div>
+          <div className="grid gap-6 lg:grid-cols-12">
+            <Skeleton className="h-64 w-full lg:col-span-5" />
+            <Skeleton className="h-64 w-full lg:col-span-7" />
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          <section
+            aria-label="Inventory and order summary"
+            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            <SummaryMetricCard
+              label="Completed sales"
+              value={formatMoney(summary.total_sales_amount)}
+            />
+            <SummaryMetricCard
+              label="Active products"
+              value={summary.active_products_count}
+            />
+            <SummaryMetricCard
+              label="Units in stock"
+              value={summary.total_stock_units}
+            />
+            <SummaryMetricCard
+              label="Pending orders"
+              value={summary.pending_orders_count}
+            />
+            <SummaryMetricCard
+              label="Completed orders"
+              value={summary.completed_orders_count}
+            />
+            <SummaryMetricCard
+              label="Low stock alerts"
+              value={summary.low_stock_count}
+              tone={summary.low_stock_count > 0 ? "warning" : "default"}
+            />
+          </section>
+
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+            <Card className="lg:col-span-5">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                <CardTitle className="text-base font-semibold">
+                  Low stock products
+                </CardTitle>
+                <Button asChild variant="ghost" size="sm">
+                  <Link href="/products">View all</Link>
+                </Button>
+              </CardHeader>
+              <CardContent>
+                {summary.low_stock_products.length === 0 ? (
+                  <p className="rounded-md border border-dashed py-8 px-4 text-center text-sm text-muted-foreground">
+                    All active products are above their low stock thresholds.
+                  </p>
+                ) : (
+                  <div className="rounded-md border overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Product</TableHead>
+                          <TableHead className="text-right">Stock</TableHead>
+                          <TableHead className="text-right">Min</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {summary.low_stock_products.map((item) => (
+                          <TableRow key={item.id}>
+                            <TableCell>
+                              <Link
+                                href={`/products/${item.id}/edit`}
+                                className="font-medium hover:underline text-foreground"
+                              >
+                                {item.name}
+                              </Link>
+                              <div className="text-xs text-muted-foreground">
+                                <span className="font-mono">{item.sku}</span>{" "}
+                                <span>({item.category_name})</span>
+                              </div>
+                            </TableCell>
+                            <TableCell className="text-right tabular-nums">
+                              <Badge
+                                variant="outline"
+                                className="border-amber-300 bg-amber-50 text-amber-800"
+                              >
+                                {item.quantity_on_hand}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-right tabular-nums text-muted-foreground">
+                              {item.low_stock_threshold}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card className="lg:col-span-7">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                <CardTitle className="text-base font-semibold">
+                  Recent orders
+                </CardTitle>
+                <Button asChild variant="ghost" size="sm">
+                  <Link href="/orders">View all</Link>
+                </Button>
+              </CardHeader>
+              <CardContent>
+                {summary.recent_orders.length === 0 ? (
+                  <div className="rounded-md border border-dashed py-8 px-4 text-center space-y-3">
+                    <p className="text-sm text-muted-foreground">
+                      No orders placed yet.
+                    </p>
+                    <Button asChild variant="outline" size="sm">
+                      <Link href="/orders/new">Create first order</Link>
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="rounded-md border overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Order</TableHead>
+                          <TableHead>Customer</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead className="text-right">Total</TableHead>
+                          <TableHead className="text-right">Created</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {summary.recent_orders.map((order) => (
+                          <TableRow key={order.id}>
+                            <TableCell className="font-mono text-xs font-medium">
+                              <Link
+                                href={`/orders/${order.id}`}
+                                className="hover:underline text-primary"
+                              >
+                                {order.order_number}
+                              </Link>
+                            </TableCell>
+                            <TableCell className="font-medium">
+                              {order.customer_name}
+                            </TableCell>
+                            <TableCell>
+                              <OrderStatusBadge status={order.status} />
+                            </TableCell>
+                            <TableCell className="text-right tabular-nums font-medium">
+                              {formatMoney(order.total_amount)}
+                            </TableCell>
+                            <TableCell className="text-right text-xs text-muted-foreground whitespace-nowrap">
+                              {formatDateTime(order.created_at)}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      )}
+    </AppShell>
+  );
+}
+
+export default function HomePage() {
+  return <AuthGuard>{(user) => <DashboardContent user={user} />}</AuthGuard>;
 }

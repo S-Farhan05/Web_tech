@@ -168,31 +168,31 @@ CREATE INDEX idx_order_items_product_id ON order_items (product_id);
 
 ### Phase 7: Frontend
 
-* [ ] **7.1 Frontend API client, auth guard, and shadcn/ui foundation**
+* [x] **7.1 Frontend API client, auth guard, and shadcn/ui foundation**
   Configure the API client module attaching the bearer token and parsing standard backend JSON errors, add auth redirect handling to `/login`, and initialize `shadcn/ui` base components inside `frontend`.
   How to test: Run `npm run lint` and `npm run build` in `frontend`, then visit `/` without a token in the browser and verify immediate redirect to `/login`.
 
-* [ ] **7.2 Login page and authenticated navigation shell**
+* [x] **7.2 Login page and authenticated navigation shell**
   Build `/login` using `shadcn/ui` form, input, button, and alert components, showing clear errors on bad credentials, disabling submit while pending, storing the token, and providing a responsive navigation shell with logout.
   How to test: Attempt login with a wrong password to verify the inline error, log in with valid seeded admin credentials to reach the dashboard, and click logout to verify token clearance and redirect back to `/login`.
 
-* [ ] **7.3 Products table, filters, stock adjustment, and deactivation**
+* [x] **7.3 Products table, filters, stock adjustment, and deactivation**
   Build `/products` with SKU, name, category, price, stock, visible low stock badge, search input, category filter, low stock toggle, loading/empty/error states, stock adjustment dialog, and deactivation confirmation dialog.
   How to test: Search by SKU and name, filter by category and low stock, adjust stock positively and negatively (confirming server error shown on negative overflow), and deactivate a product after confirming the prompt.
 
-* [ ] **7.4 Add and edit product forms with inline category creation**
+* [x] **7.4 Add and edit product forms with inline category creation**
   Build product creation (with initial quantity) and editing views using `shadcn/ui` components, server/client validation feedback, and a control to create a new category from the form.
   How to test: Create a new category inline, add a new product with initial stock, verify it appears in `/products`, then edit its price and name and confirm stock remains untouched.
 
-* [ ] **7.5 Orders list and order detail pages**
+* [x] **7.5 Orders list and order detail pages**
   Build `/orders` (table with order number, customer, status, total, local formatted timestamp, status filter, and search) and `/orders/[id]` (items, quantities, unit price snapshots, line totals, order total, timestamps, and confirmation guarded Complete and Cancel buttons visible only when pending).
   How to test: Filter and search orders on `/orders`, open a pending order on `/orders/[id]`, complete one order and cancel another, confirming fresh server status, timestamps, and stock updates immediately.
 
-* [ ] **7.6 New order page with live estimate and insufficient stock handling**
+* [x] **7.6 New order page with live estimate and insufficient stock handling**
   Build `/orders/new` with customer name, optional contact, dynamic product and quantity rows, live estimated total, disabled submit button while running, and clear insufficient stock error display listing short products while keeping form inputs intact.
   How to test: Submit an order exceeding available stock to confirm the short product breakdown appears and your entered lines remain intact; reduce the quantity to available stock, resubmit, and verify redirect/fresh order state.
 
-* [ ] **7.7 Dashboard page, visual polish, and subtle motion**
+* [x] **7.7 Dashboard page, visual polish, and subtle motion**
   Build `/` with summary cards, low stock alerts list, and recent orders list, then review and polish layout, typography, spacing, and reduced motion aware subtle transitions using the installed frontend design and animation skills without delaying feedback or altering business logic.
   How to test: Open `/` in desktop and mobile viewport sizes, verify all summary figures match the database, test with browser reduced motion enabled, and run `npm run lint` and `npm run build` with zero errors.
 

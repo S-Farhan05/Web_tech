@@ -2,6 +2,16 @@
 .env.*
 !.env.example
 
+.agent/
+.agents/
+.impeccable/
+/AGENTS.MD
+/AGENTS.md
+/PLAN.md
+/PLAN.MD
+/StockFlow_Spec.md
+/SPEC.MD
+
 .venv/
 venv/
 __pycache__/

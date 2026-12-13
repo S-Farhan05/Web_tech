@@ -227,7 +227,7 @@ export function ProductForm({
                   onValueChange={setCategoryId}
                   disabled={submitting || loadingCategories}
                 >
-                  <SelectTrigger id="category" className="flex-1">
+                  <SelectTrigger id="category" className="w-full flex-1 min-w-0">
                     <SelectValue
                       placeholder={
                         loadingCategories
@@ -320,7 +320,7 @@ export function ProductForm({
               ) : (
                 <div className="space-y-1.5">
                   <Label>Current stock</Label>
-                  <div className="flex h-9 items-center rounded-md border bg-secondary/50 px-3 text-sm tabular-nums text-muted-foreground">
+                  <div className="flex h-9 items-center rounded-lg border bg-muted px-3 text-sm tabular-nums text-muted-foreground">
                     {initialProduct?.quantity_on_hand ?? 0} units
                   </div>
                 </div>
@@ -328,7 +328,7 @@ export function ProductForm({
             </div>
 
             {mode === "edit" ? (
-              <div className="flex items-center justify-between rounded-md border bg-secondary/40 px-4 py-3">
+              <div className="flex items-center justify-between rounded-lg border bg-muted px-4 py-3">
                 <div>
                   <p className="text-sm font-medium">Product status</p>
                   <p className="text-xs text-muted-foreground">

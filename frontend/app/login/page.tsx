@@ -19,10 +19,13 @@ import { ApiError, apiRequest } from "@/lib/api";
 import { getToken, setAuthSession } from "@/lib/auth";
 import type { LoginResponse } from "@/lib/types";
 
+const DEMO_EMAIL = process.env.NEXT_PUBLIC_DEMO_EMAIL ?? "";
+const DEMO_PASSWORD = process.env.NEXT_PUBLIC_DEMO_PASSWORD ?? "";
+
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState(DEMO_EMAIL);
+  const [password, setPassword] = useState(DEMO_PASSWORD);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -62,16 +65,16 @@ export default function LoginPage() {
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-background px-4 py-10">
-      <Card className="w-full max-w-sm shadow-sm">
+      <Card className="w-full max-w-sm">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-xl font-semibold tracking-tight">
+          <CardTitle className="text-xl font-semibold tracking-tight text-primary">
             StockFlow
           </CardTitle>
           <CardDescription>
             Sign in to manage inventory and orders.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             {error ? (
               <Alert variant="destructive">
@@ -111,6 +114,35 @@ export default function LoginPage() {
               {submitting ? "Signing in..." : "Sign in"}
             </Button>
           </form>
+
+          {DEMO_EMAIL && DEMO_PASSWORD ? (
+            <div className="rounded-lg border bg-muted p-3 text-xs space-y-1.5">
+              <p className="font-medium text-foreground">
+                Demo administrator credentials
+              </p>
+              <p className="text-muted-foreground">
+                Email: <span className="font-mono text-foreground">{DEMO_EMAIL}</span>
+              </p>
+              <p className="text-muted-foreground">
+                Password:{" "}
+                <span className="font-mono text-foreground">{DEMO_PASSWORD}</span>
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-full mt-1"
+                disabled={submitting}
+                onClick={() => {
+                  setEmail(DEMO_EMAIL);
+                  setPassword(DEMO_PASSWORD);
+                  setError(null);
+                }}
+              >
+                Fill demo credentials
+              </Button>
+            </div>
+          ) : null}
         </CardContent>
       </Card>
     </main>

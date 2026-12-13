@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, LogOut, Package, ShoppingCart } from "lucide-react";
+import {
+  LayoutDashboard,
+  LogOut,
+  Package,
+  ShieldCheck,
+  ShoppingCart,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { clearAuthSession } from "@/lib/auth";
@@ -13,6 +19,7 @@ const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/products", label: "Products", icon: Package },
   { href: "/orders", label: "Orders", icon: ShoppingCart },
+  { href: "/acid", label: "ACID", icon: ShieldCheck },
 ];
 
 export function AppShell({
@@ -43,9 +50,9 @@ export function AppShell({
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-background">
-      <aside className="hidden md:flex md:w-56 md:flex-col md:border-r md:bg-secondary/70">
-        <div className="flex h-14 items-center border-b px-4">
-          <Link href="/" className="text-base font-semibold tracking-tight text-foreground">
+      <aside className="hidden md:flex md:w-56 md:flex-col md:border-r md:border-sidebar-border md:bg-sidebar md:text-sidebar-foreground">
+        <div className="flex h-14 items-center border-b border-sidebar-border px-4">
+          <Link href="/" className="text-base font-semibold tracking-tight text-sidebar-active-foreground">
             StockFlow
           </Link>
         </div>
@@ -59,10 +66,10 @@ export function AppShell({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150",
+                  "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150",
                   active
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                    ? "bg-sidebar-active text-sidebar-active-foreground"
+                    : "text-sidebar-foreground hover:bg-sidebar-hover hover:text-sidebar-active-foreground"
                 )}
               >
                 <Icon className="size-4 shrink-0" />
@@ -72,16 +79,16 @@ export function AppShell({
           })}
         </nav>
 
-        <div className="border-t p-3 space-y-2">
+        <div className="border-t border-sidebar-border p-3 space-y-2">
           <div className="px-2">
-            <p className="text-sm font-medium text-foreground truncate">{user.full_name}</p>
-            <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+            <p className="text-sm font-medium text-sidebar-active-foreground truncate">{user.full_name}</p>
+            <p className="text-xs text-sidebar-foreground truncate">{user.email}</p>
           </div>
           <Button
             type="button"
             variant="ghost"
             size="sm"
-            className="w-full justify-start text-muted-foreground hover:text-foreground"
+            className="w-full justify-start text-sidebar-foreground hover:bg-sidebar-hover hover:text-sidebar-active-foreground"
             onClick={handleLogout}
           >
             <LogOut className="size-4" />
@@ -91,12 +98,18 @@ export function AppShell({
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="md:hidden border-b bg-card px-4 py-3 space-y-3">
+        <header className="md:hidden border-b border-sidebar-border bg-sidebar text-sidebar-foreground px-4 py-3 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <Link href="/" className="text-base font-semibold tracking-tight">
+            <Link href="/" className="text-base font-semibold tracking-tight text-sidebar-active-foreground">
               StockFlow
             </Link>
-            <Button type="button" variant="ghost" size="sm" onClick={handleLogout}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="text-sidebar-foreground hover:bg-sidebar-hover hover:text-sidebar-active-foreground"
+              onClick={handleLogout}
+            >
               <LogOut className="size-4" />
               <span>Sign out</span>
             </Button>
@@ -110,10 +123,10 @@ export function AppShell({
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors duration-150",
+                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors duration-150",
                     active
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-secondary text-muted-foreground hover:text-foreground"
+                      ? "bg-sidebar-active text-sidebar-active-foreground"
+                      : "bg-sidebar-hover text-sidebar-foreground hover:text-sidebar-active-foreground"
                   )}
                 >
                   <Icon className="size-4" />

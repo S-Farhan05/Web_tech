@@ -313,11 +313,11 @@ function NewOrderContent({ user }: { user: User }) {
                 return (
                   <div
                     key={line.key}
-                    className={`grid gap-3 rounded-md border p-3 sm:grid-cols-12 sm:items-end ${
+                    className={`grid grid-cols-1 gap-3 rounded-md border p-3 sm:grid-cols-12 sm:items-end ${
                       isShort ? "border-destructive bg-destructive/5" : ""
                     }`}
                   >
-                    <div className="sm:col-span-6 space-y-1.5">
+                    <div className="min-w-0 sm:col-span-12 lg:col-span-6 space-y-1.5">
                       <Label htmlFor={`product-${line.key}`}>
                         Product {lines.length > 1 ? `#${index + 1}` : ""}
                       </Label>
@@ -328,10 +328,13 @@ function NewOrderContent({ user }: { user: User }) {
                         }
                         disabled={submitting}
                       >
-                        <SelectTrigger id={`product-${line.key}`}>
+                        <SelectTrigger
+                          id={`product-${line.key}`}
+                          className="w-full min-w-0"
+                        >
                           <SelectValue placeholder="Choose an active product" />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent position="popper" className="max-w-[calc(100vw-2rem)]">
                           {products.map((p) => (
                             <SelectItem key={p.id} value={String(p.id)}>
                               {p.name} ({p.sku}) | {formatMoney(p.price)} |{" "}
@@ -342,7 +345,7 @@ function NewOrderContent({ user }: { user: User }) {
                       </Select>
                     </div>
 
-                    <div className="sm:col-span-2 space-y-1.5">
+                    <div className="min-w-0 sm:col-span-4 lg:col-span-2 space-y-1.5">
                       <Label htmlFor={`qty-${line.key}`}>Quantity</Label>
                       <Input
                         id={`qty-${line.key}`}
@@ -359,14 +362,14 @@ function NewOrderContent({ user }: { user: User }) {
                       />
                     </div>
 
-                    <div className="sm:col-span-3 space-y-1.5">
-                      <Label>Estimated line total</Label>
-                      <div className="flex h-9 items-center rounded-md border bg-secondary/50 px-3 text-sm tabular-nums font-medium">
+                    <div className="min-w-0 sm:col-span-6 lg:col-span-3 space-y-1.5">
+                      <Label>Est. line total</Label>
+                      <div className="flex h-9 items-center rounded-lg border bg-muted px-3 text-sm tabular-nums font-medium">
                         {formatMoney(lineEstimate)}
                       </div>
                     </div>
 
-                    <div className="sm:col-span-1 flex justify-end">
+                    <div className="sm:col-span-2 lg:col-span-1 flex justify-end">
                       <Button
                         type="button"
                         variant="ghost"

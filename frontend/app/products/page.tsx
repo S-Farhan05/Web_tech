@@ -313,7 +313,7 @@ function ProductsContent({ user }: { user: User }) {
                             {product.is_active && product.is_low_stock ? (
                               <Badge
                                 variant="outline"
-                                className="border-amber-300 bg-amber-50 text-amber-800"
+                                className="border-transparent bg-low-stock-bg text-low-stock-fg"
                               >
                                 Low stock
                               </Badge>

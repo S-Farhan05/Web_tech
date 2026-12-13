@@ -4,15 +4,15 @@ import type { OrderStatus } from "@/lib/types";
 const STATUS_STYLES: Record<OrderStatus, { label: string; className: string }> = {
   pending: {
     label: "Pending",
-    className: "border-amber-300 bg-amber-50 text-amber-800",
+    className: "border-transparent bg-status-pending-bg text-status-pending-fg",
   },
   completed: {
     label: "Completed",
-    className: "border-emerald-300 bg-emerald-50 text-emerald-800",
+    className: "border-transparent bg-status-completed-bg text-status-completed-fg",
   },
   cancelled: {
     label: "Cancelled",
-    className: "border-slate-300 bg-slate-100 text-slate-700",
+    className: "border-transparent bg-status-cancelled-bg text-status-cancelled-fg",
   },
 };
 

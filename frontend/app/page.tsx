@@ -24,24 +24,54 @@ import { ApiError, apiRequest } from "@/lib/api";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import type { DashboardSummary, User } from "@/lib/types";
 
+type MetricTone = "forest" | "warm" | "amber" | "sage" | "alert";
+
+const METRIC_CARD_STYLES: Record<
+  MetricTone,
+  { card: string; label: string; value: string }
+> = {
+  forest: {
+    card: "bg-card-forest-bg border-card-forest-bg",
+    label: "text-card-forest-sub",
+    value: "text-card-forest-fg",
+  },
+  warm: {
+    card: "bg-card-warm-bg border-card-warm-border",
+    label: "text-muted-foreground",
+    value: "text-foreground",
+  },
+  amber: {
+    card: "bg-card-amber-bg border-card-amber-border",
+    label: "text-card-amber-fg",
+    value: "text-card-amber-fg",
+  },
+  sage: {
+    card: "bg-card-sage-bg border-card-sage-border",
+    label: "text-card-sage-fg",
+    value: "text-card-sage-fg",
+  },
+  alert: {
+    card: "bg-card-alert-bg border-card-alert-border",
+    label: "text-card-alert-fg",
+    value: "text-card-alert-fg",
+  },
+};
+
 function SummaryMetricCard({
   label,
   value,
-  tone = "default",
+  tone = "warm",
 }: {
   label: string;
   value: string | number;
-  tone?: "default" | "warning";
+  tone?: MetricTone;
 }) {
+  const styles = METRIC_CARD_STYLES[tone];
   return (
-    <Card>
+    <Card className={styles.card}>
       <CardContent className="pt-5 pb-5 space-y-1">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <p
-          className={`text-2xl font-semibold tracking-tight tabular-nums ${
-            tone === "warning" ? "text-amber-700" : "text-foreground"
-          }`}
-        >
+        <p className={`text-sm ${styles.label}`}>{label}</p>
+        <p className={`text-2xl font-semibold tracking-tight tabular-nums ${styles.value}`}>
           {value}
         </p>
       </CardContent>
@@ -148,27 +178,32 @@ function DashboardContent({ user }: { user: User }) {
             <SummaryMetricCard
               label="Completed sales"
               value={formatMoney(summary.total_sales_amount)}
+              tone="forest"
             />
             <SummaryMetricCard
               label="Active products"
               value={summary.active_products_count}
+              tone="warm"
             />
             <SummaryMetricCard
               label="Units in stock"
               value={summary.total_stock_units}
+              tone="warm"
             />
             <SummaryMetricCard
               label="Pending orders"
               value={summary.pending_orders_count}
+              tone="amber"
             />
             <SummaryMetricCard
               label="Completed orders"
               value={summary.completed_orders_count}
+              tone="sage"
             />
             <SummaryMetricCard
               label="Low stock alerts"
               value={summary.low_stock_count}
-              tone={summary.low_stock_count > 0 ? "warning" : "default"}
+              tone={summary.low_stock_count > 0 ? "alert" : "warm"}
             />
           </section>
 
@@ -215,7 +250,7 @@ function DashboardContent({ user }: { user: User }) {
                             <TableCell className="text-right tabular-nums">
                               <Badge
                                 variant="outline"
-                                className="border-amber-300 bg-amber-50 text-amber-800"
+                                className="border-transparent bg-low-stock-bg text-low-stock-fg"
                               >
                                 {item.quantity_on_hand}
                               </Badge>

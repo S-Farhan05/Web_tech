@@ -11,46 +11,132 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-bg: var(--destructive-bg);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
+  --color-secondary-border: var(--secondary-border);
+  --color-secondary-hover: var(--secondary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-table-header: var(--table-header);
+  --color-table-row-hover: var(--table-row-hover);
+  --color-status-pending-bg: var(--status-pending-bg);
+  --color-status-pending-fg: var(--status-pending-fg);
+  --color-status-completed-bg: var(--status-completed-bg);
+  --color-status-completed-fg: var(--status-completed-fg);
+  --color-status-cancelled-bg: var(--status-cancelled-bg);
+  --color-status-cancelled-fg: var(--status-cancelled-fg);
+  --color-low-stock-bg: var(--low-stock-bg);
+  --color-low-stock-fg: var(--low-stock-fg);
+  --color-card-forest-bg: var(--card-forest-bg);
+  --color-card-forest-fg: var(--card-forest-fg);
+  --color-card-forest-sub: var(--card-forest-sub);
+  --color-card-sage-bg: var(--card-sage-bg);
+  --color-card-sage-fg: var(--card-sage-fg);
+  --color-card-sage-border: var(--card-sage-border);
+  --color-card-amber-bg: var(--card-amber-bg);
+  --color-card-amber-fg: var(--card-amber-fg);
+  --color-card-amber-border: var(--card-amber-border);
+  --color-card-warm-bg: var(--card-warm-bg);
+  --color-card-warm-border: var(--card-warm-border);
+  --color-card-alert-bg: var(--card-alert-bg);
+  --color-card-alert-fg: var(--card-alert-fg);
+  --color-card-alert-border: var(--card-alert-border);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-xl: var(--radius);
 }
 
 :root {
-  --radius: 0.5rem;
+  --radius: 8px;
+  --shadow-card: 0 1px 2px rgba(28, 27, 25, 0.05);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --background: #f8fafc;
-  --foreground: #0f172a;
+
+  --background: #f5f3ee;
+  --foreground: #1c1b19;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #1c1b19;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #0f4c81;
+  --popover-foreground: #1c1b19;
+
+  --primary: #2f5d50;
+  --primary-hover: #244a40;
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #475569;
-  --accent: #e2e8f0;
-  --accent-foreground: #0f172a;
-  --destructive: #b91c1c;
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #0f4c81;
+
+  --secondary: #ffffff;
+  --secondary-foreground: #1c1b19;
+  --secondary-border: #d9d4ca;
+  --secondary-hover: #f0ede6;
+
+  --muted: #f0ede6;
+  --muted-foreground: #6f6b63;
+  --accent: #f0ede6;
+  --accent-foreground: #1c1b19;
+
+  --border: #e4e0d8;
+  --input: #d9d4ca;
+  --ring: #2f5d50;
+
+  --destructive: #b4441f;
+  --destructive-hover: #963616;
+  --destructive-bg: #f8e3da;
+
+  --sidebar: #1c1b19;
+  --sidebar-foreground: #cfcbc2;
+  --sidebar-hover: #2a2926;
+  --sidebar-active: #2f5d50;
+  --sidebar-active-foreground: #ffffff;
+  --sidebar-border: #2a2926;
+
+  --table-header: #6f6b63;
+  --table-row-hover: #faf8f4;
+
+  --status-pending-bg: #fbf0d0;
+  --status-pending-fg: #7a5200;
+  --status-completed-bg: #e1efe6;
+  --status-completed-fg: #1f5b3a;
+  --status-cancelled-bg: #ece9e2;
+  --status-cancelled-fg: #5c574e;
+
+  --low-stock-bg: #f8e3da;
+  --low-stock-fg: #b4441f;
+
+  --card-forest-bg: #2f5d50;
+  --card-forest-fg: #ffffff;
+  --card-forest-sub: #dceae4;
+
+  --card-sage-bg: #e1efe6;
+  --card-sage-fg: #1f5b3a;
+  --card-sage-border: #c4ddd0;
+
+  --card-amber-bg: #fbf0d0;
+  --card-amber-fg: #7a5200;
+  --card-amber-border: #e8d59c;
+
+  --card-warm-bg: #faf8f4;
+  --card-warm-border: #dcd6ca;
+
+  --card-alert-bg: #f8e3da;
+  --card-alert-fg: #b4441f;
+  --card-alert-border: #e8c0b2;
 }
 
 @layer base {
@@ -64,7 +150,7 @@
   }
 
   ::selection {
-    background-color: color-mix(in srgb, var(--primary) 16%, transparent);
+    background-color: var(--status-completed-bg);
     color: var(--foreground);
   }
 }

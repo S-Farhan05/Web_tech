@@ -200,7 +200,7 @@ function NewOrderContent({ user }: { user: User }) {
       user={user}
       title="New order"
       actions={
-        <Button asChild variant="outline" size="sm">
+        <Button asChild variant="outline" size="sm" className="w-full sm:w-auto h-8 px-3 text-xs sm:h-9 sm:text-sm">
           <Link href="/orders">Back to orders</Link>
         </Button>
       }
@@ -227,7 +227,7 @@ function NewOrderContent({ user }: { user: User }) {
           </CardContent>
         </Card>
       ) : (
-        <form onSubmit={handleSubmit} className="max-w-3xl space-y-6" noValidate>
+        <form onSubmit={handleSubmit} className="max-w-3xl space-y-4 sm:space-y-6" noValidate>
           {submitError ? (
             <Alert variant="destructive">
               <AlertCircle className="size-4" />
@@ -249,8 +249,8 @@ function NewOrderContent({ user }: { user: User }) {
           ) : null}
 
           <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm sm:text-base font-semibold">
                 Customer details
               </CardTitle>
             </CardHeader>
@@ -283,18 +283,19 @@ function NewOrderContent({ user }: { user: User }) {
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-              <CardTitle className="text-base font-semibold">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm sm:text-base font-semibold">
                 Order items
               </CardTitle>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
+                className="h-8 px-2.5 text-xs sm:text-sm"
                 onClick={addLine}
                 disabled={submitting}
               >
-                <Plus className="size-4" />
+                <Plus className="size-3.5 sm:size-4" />
                 <span>Add item</span>
               </Button>
             </CardHeader>
@@ -313,11 +314,11 @@ function NewOrderContent({ user }: { user: User }) {
                 return (
                   <div
                     key={line.key}
-                    className={`grid grid-cols-1 gap-3 rounded-md border p-3 sm:grid-cols-12 sm:items-end ${
+                    className={`grid grid-cols-2 gap-3 rounded-lg border p-3 sm:grid-cols-12 sm:items-end ${
                       isShort ? "border-destructive bg-destructive/5" : ""
                     }`}
                   >
-                    <div className="min-w-0 sm:col-span-12 lg:col-span-6 space-y-1.5">
+                    <div className="col-span-2 min-w-0 sm:col-span-12 lg:col-span-6 space-y-1.5">
                       <Label htmlFor={`product-${line.key}`}>
                         Product {lines.length > 1 ? `#${index + 1}` : ""}
                       </Label>
@@ -369,45 +370,54 @@ function NewOrderContent({ user }: { user: User }) {
                       </div>
                     </div>
 
-                    <div className="sm:col-span-2 lg:col-span-1 flex justify-end">
+                    <div className="col-span-2 sm:col-span-2 lg:col-span-1 flex justify-end">
                       <Button
                         type="button"
-                        variant="ghost"
-                        size="icon"
+                        variant="outline"
+                        size="sm"
                         aria-label="Remove line"
+                        className="w-full sm:w-9 sm:px-0 h-8 sm:h-9 text-xs"
                         disabled={submitting || lines.length <= 1}
                         onClick={() => removeLine(line.key)}
                       >
-                        <Trash2 className="size-4 text-muted-foreground" />
+                        <Trash2 className="size-3.5 sm:size-4 text-muted-foreground" />
+                        <span className="sm:hidden">Remove item</span>
                       </Button>
                     </div>
                   </div>
                 );
               })}
 
-              <div className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 border-t pt-3 sm:pt-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-sm font-medium">
+                  <p className="text-xs sm:text-sm font-medium">
                     Estimated total:{" "}
-                    <span className="text-lg font-semibold tabular-nums">
+                    <span className="text-base sm:text-lg font-semibold tabular-nums">
                       {formatMoney(estimatedTotal)}
                     </span>
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[11px] sm:text-xs text-muted-foreground">
                     Estimate only. Authoritative prices and total are calculated by the server.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="grid grid-cols-2 gap-2 w-full sm:flex sm:w-auto sm:items-center">
                   <Button
                     asChild
                     type="button"
                     variant="outline"
+                    size="sm"
+                    className="h-9 text-xs sm:text-sm"
                     disabled={submitting}
                   >
                     <Link href="/orders">Cancel</Link>
                   </Button>
-                  <Button type="submit" disabled={submitting}>
+                  <Button
+                    type="submit"
+                    size="sm"
+                    className="h-9 text-xs sm:text-sm"
+                    disabled={submitting}
+                  >
                     {submitting ? "Placing order..." : "Place order"}
                   </Button>
                 </div>

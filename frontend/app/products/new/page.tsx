@@ -15,7 +15,7 @@ export default function NewProductPage() {
           user={user}
           title="Add product"
           actions={
-            <Button asChild variant="outline" size="sm">
+            <Button asChild variant="outline" size="sm" className="w-full sm:w-auto min-h-10 sm:min-h-8">
               <Link href="/products">Back to products</Link>
             </Button>
           }

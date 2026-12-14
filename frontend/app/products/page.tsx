@@ -150,23 +150,23 @@ function ProductsContent({ user }: { user: User }) {
       user={user}
       title="Products"
       actions={
-        <Button asChild>
+        <Button asChild size="sm" className="w-full sm:w-auto h-8 px-3 text-xs sm:h-9 sm:text-sm">
           <Link href="/products/new">
-            <Plus className="size-4" />
+            <Plus className="size-3.5 sm:size-4" />
             <span>Add product</span>
           </Link>
         </Button>
       }
     >
       <Card>
-        <CardContent className="pt-6 space-y-4">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <CardContent className="space-y-3 sm:space-y-4">
+          <div className="flex flex-col gap-2 sm:gap-3 lg:flex-row lg:items-center lg:justify-between">
             <form
               onSubmit={handleSearchSubmit}
-              className="flex flex-1 gap-2 max-w-md"
+              className="flex w-full gap-1.5 sm:gap-2 lg:max-w-md"
             >
-              <div className="relative flex-1">
-                <Search className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+              <div className="relative flex-1 min-w-0">
+                <Search className="size-4 text-muted-foreground absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2" />
                 <Input
                   value={searchInput}
                   onChange={(e) => {
@@ -179,15 +179,15 @@ function ProductsContent({ user }: { user: User }) {
                     }
                   }}
                   placeholder="Search by SKU or product name"
-                  className="pl-9"
+                  className="pl-8 sm:pl-9 h-8 sm:h-9 text-sm"
                 />
               </div>
-              <Button type="submit" variant="outline">
+              <Button type="submit" variant="outline" size="sm" className="shrink-0 h-8 px-2.5 text-xs sm:h-9 sm:px-3 sm:text-sm">
                 Search
               </Button>
             </form>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="grid grid-cols-2 gap-1.5 sm:gap-2 sm:flex sm:flex-wrap sm:items-center">
               <Select
                 value={categoryId}
                 onValueChange={(value) => {
@@ -196,10 +196,10 @@ function ProductsContent({ user }: { user: User }) {
                   setCategoryId(value);
                 }}
               >
-                <SelectTrigger className="w-48">
+                <SelectTrigger className="col-span-2 w-full sm:w-48 h-8 sm:h-9 text-xs sm:text-sm">
                   <SelectValue placeholder="All categories" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent position="popper">
                   <SelectItem value="all">All categories</SelectItem>
                   {categories.map((cat) => (
                     <SelectItem key={cat.id} value={String(cat.id)}>
@@ -213,6 +213,7 @@ function ProductsContent({ user }: { user: User }) {
                 type="button"
                 variant={lowStockOnly ? "default" : "outline"}
                 size="sm"
+                className="h-8 px-2.5 text-xs sm:h-9 sm:text-sm"
                 onClick={() => {
                   setLoading(true);
                   setPage(1);
@@ -226,6 +227,7 @@ function ProductsContent({ user }: { user: User }) {
                 type="button"
                 variant={includeInactive ? "default" : "outline"}
                 size="sm"
+                className="h-8 px-2.5 text-xs sm:h-9 sm:text-sm"
                 onClick={() => {
                   setLoading(true);
                   setPage(1);
@@ -247,7 +249,7 @@ function ProductsContent({ user }: { user: User }) {
           {error ? (
             <Alert variant="destructive">
               <AlertCircle className="size-4" />
-              <AlertDescription className="flex items-center justify-between gap-4 w-full">
+              <AlertDescription className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 w-full">
                 <span>{error}</span>
                 <Button
                   type="button"
@@ -262,12 +264,12 @@ function ProductsContent({ user }: { user: User }) {
           ) : loading ? (
             <div className="space-y-2">
               <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
             </div>
           ) : products.length === 0 ? (
-            <div className="rounded-md border border-dashed py-12 px-4 text-center space-y-3">
+            <div className="rounded-lg border border-dashed py-12 px-4 text-center space-y-3">
               <p className="text-sm text-muted-foreground">
                 {searchQuery || categoryId !== "all" || lowStockOnly
                   ? "No products match the current filters."
@@ -279,7 +281,76 @@ function ProductsContent({ user }: { user: User }) {
             </div>
           ) : (
             <>
-              <div className="rounded-md border overflow-x-auto">
+              <div className="space-y-2 md:hidden">
+                {products.map((product) => (
+                  <div
+                    key={product.id}
+                    className="rounded-lg border p-3 space-y-2 bg-card"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-medium text-sm text-foreground truncate">
+                          {product.name}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground truncate">
+                          <span className="font-mono">{product.sku}</span> ({product.category_name})
+                        </p>
+                      </div>
+                      <span className="font-semibold text-sm tabular-nums text-foreground shrink-0">
+                        {formatMoney(product.price)}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-1.5 tabular-nums">
+                        <span className="text-muted-foreground">Stock:</span>
+                        <span className="font-semibold">{product.quantity_on_hand}</span>
+                        {product.is_active && product.is_low_stock ? (
+                          <Badge
+                            variant="outline"
+                            className="border-transparent bg-low-stock-bg text-low-stock-fg text-[11px]"
+                          >
+                            Low stock
+                          </Badge>
+                        ) : null}
+                      </div>
+                      {product.is_active ? (
+                        <Badge variant="secondary" className="text-[11px]">Active</Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-[11px]">Inactive</Badge>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="flex-1 h-8 px-2 text-xs"
+                        onClick={() => setAdjustTarget(product)}
+                      >
+                        Adjust stock
+                      </Button>
+                      <Button asChild type="button" variant="outline" size="sm" className="h-8 px-3 text-xs">
+                        <Link href={`/products/${product.id}/edit`}>Edit</Link>
+                      </Button>
+                      {product.is_active ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-8 px-2.5 text-xs text-destructive hover:text-destructive"
+                          onClick={() => setDeactivateTarget(product)}
+                        >
+                          Deactivate
+                        </Button>
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden md:block rounded-lg border overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -361,15 +432,16 @@ function ProductsContent({ user }: { user: User }) {
                 </Table>
               </div>
 
-              <div className="flex items-center justify-between text-sm text-muted-foreground">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs sm:text-sm text-muted-foreground">
                 <span className="tabular-nums">
                   Showing {startItem} to {endItem} of {total} products
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between sm:justify-end gap-2">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
+                    className="h-8 px-2.5 text-xs sm:text-sm"
                     disabled={page <= 1}
                     onClick={() => {
                       setLoading(true);
@@ -385,6 +457,7 @@ function ProductsContent({ user }: { user: User }) {
                     type="button"
                     variant="outline"
                     size="sm"
+                    className="h-8 px-2.5 text-xs sm:text-sm"
                     disabled={page >= totalPages}
                     onClick={() => {
                       setLoading(true);

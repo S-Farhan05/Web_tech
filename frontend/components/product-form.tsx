@@ -184,8 +184,8 @@ export function ProductForm({
   return (
     <>
       <Card className="max-w-2xl">
-        <CardContent className="pt-6">
-          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5" noValidate>
             {error ? (
               <Alert variant="destructive">
                 <AlertCircle className="size-4" />
@@ -221,7 +221,7 @@ export function ProductForm({
 
             <div className="space-y-1.5">
               <Label htmlFor="category">Category</Label>
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <Select
                   value={categoryId}
                   onValueChange={setCategoryId}
@@ -236,7 +236,7 @@ export function ProductForm({
                       }
                     />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent position="popper">
                     {categories.map((cat) => (
                       <SelectItem key={cat.id} value={String(cat.id)}>
                         {cat.name}
@@ -247,13 +247,15 @@ export function ProductForm({
                 <Button
                   type="button"
                   variant="outline"
+                  size="sm"
+                  className="w-full sm:w-auto h-9 text-xs sm:text-sm shrink-0"
                   onClick={() => {
                     setCatError(null);
                     setCatDialogOpen(true);
                   }}
                   disabled={submitting}
                 >
-                  <Plus className="size-4" />
+                  <Plus className="size-3.5 sm:size-4" />
                   <span>New category</span>
                 </Button>
               </div>
@@ -347,8 +349,23 @@ export function ProductForm({
               </div>
             ) : null}
 
-            <div className="flex items-center gap-2 pt-2">
-              <Button type="submit" disabled={submitting}>
+            <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center">
+              <Button
+                asChild
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-full sm:w-auto h-9 text-xs sm:text-sm"
+                disabled={submitting}
+              >
+                <Link href="/products">Cancel</Link>
+              </Button>
+              <Button
+                type="submit"
+                size="sm"
+                className="w-full sm:w-auto h-9 text-xs sm:text-sm"
+                disabled={submitting}
+              >
                 {submitting
                   ? mode === "create"
                     ? "Creating..."
@@ -356,9 +373,6 @@ export function ProductForm({
                   : mode === "create"
                     ? "Create product"
                     : "Save changes"}
-              </Button>
-              <Button asChild type="button" variant="outline" disabled={submitting}>
-                <Link href="/products">Cancel</Link>
               </Button>
             </div>
           </form>

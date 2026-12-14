@@ -276,22 +276,22 @@ function AcidContent({ user }: { user: User }) {
       user={user}
       title="ACID Verification"
       actions={
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="outline" size="sm">
+        <div className="grid grid-cols-2 gap-1.5 sm:gap-2 w-full sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+          <Button asChild variant="outline" size="sm" className="h-8 px-2.5 text-xs sm:h-9 sm:px-3 sm:text-sm">
             <Link href="/orders/new">Open new order</Link>
           </Button>
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="outline" size="sm" className="h-8 px-2.5 text-xs sm:h-9 sm:px-3 sm:text-sm">
             <Link href="/products">Open products</Link>
           </Button>
         </div>
       }
     >
       <Card className="bg-card-sage-bg border-card-sage-border">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold text-card-sage-fg">
+        <CardHeader className="pb-1 sm:pb-2">
+          <CardTitle className="text-sm sm:text-base font-semibold text-card-sage-fg">
             How StockFlow enforces ACID
           </CardTitle>
-          <CardDescription className="text-card-sage-fg">
+          <CardDescription className="text-xs sm:text-sm text-card-sage-fg">
             Every stock and order mutation executes inside one PostgreSQL Read Committed transaction with explicit row level locks (`SELECT ... FOR UPDATE`), database constraints, and WAL durability.
           </CardDescription>
         </CardHeader>
@@ -299,19 +299,19 @@ function AcidContent({ user }: { user: User }) {
 
       <section
         aria-label="ACID properties and verification steps"
-        className="grid gap-4 md:grid-cols-2"
+        className="grid gap-3 sm:gap-4 md:grid-cols-2"
       >
         {ACID_PILLARS.map((pillar) => {
           const style = PILLAR_CARD_STYLES[pillar.name] ?? PILLAR_CARD_STYLES.Durability;
           return (
             <Card key={pillar.name} className={style.card}>
-              <CardHeader className="pb-2">
-                <CardTitle className={`text-base font-semibold ${style.title}`}>
+              <CardHeader className="pb-1">
+                <CardTitle className={`text-sm sm:text-base font-semibold ${style.title}`}>
                   {pillar.name}
                 </CardTitle>
-                <CardDescription>{pillar.summary}</CardDescription>
+                <CardDescription className="text-xs sm:text-sm">{pillar.summary}</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-3 text-sm">
+              <CardContent className="space-y-2.5 text-xs sm:text-sm">
                 <div className={style.box}>
                   <p className={style.boxTitle}>Where enforced</p>
                   <p className="mt-1 text-foreground">{pillar.enforcement}</p>
@@ -395,9 +395,10 @@ function AcidContent({ user }: { user: User }) {
                   />
                 </div>
 
-                <div className="sm:col-span-4 flex flex-wrap gap-2">
+                <div className="sm:col-span-4 flex items-center gap-2">
                   <Button
                     type="button"
+                    size="sm"
                     disabled={
                       runningRace ||
                       !selectedProduct ||
@@ -405,9 +406,9 @@ function AcidContent({ user }: { user: User }) {
                       Number.parseInt(raceQty.trim(), 10) <= 0
                     }
                     onClick={() => void handleRunSimultaneousOrders()}
-                    className="flex-1"
+                    className="flex-1 h-9 text-xs sm:text-sm"
                   >
-                    <Play className="size-4" />
+                    <Play className="size-3.5 sm:size-4" />
                     <span>
                       {runningRace
                         ? "Sending requests..."
@@ -419,6 +420,7 @@ function AcidContent({ user }: { user: User }) {
                     variant="outline"
                     size="icon"
                     aria-label="Refresh stock"
+                    className="shrink-0 h-9 w-9"
                     disabled={runningRace}
                     onClick={() => {
                       void fetchProducts().then(setProducts);
@@ -475,7 +477,23 @@ function AcidContent({ user }: { user: User }) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="rounded-md border overflow-x-auto">
+          <div className="space-y-2.5 md:hidden">
+            {DB_CONSTRAINTS.map((row) => (
+              <div key={row.rule} className="rounded-lg border p-3 space-y-1 bg-card">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {row.table}
+                  </span>
+                  <span className="font-mono text-xs text-primary break-all">
+                    {row.rule}
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground">{row.effect}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block rounded-lg border overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>

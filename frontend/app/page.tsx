@@ -61,17 +61,19 @@ function SummaryMetricCard({
   label,
   value,
   tone = "warm",
+  className = "",
 }: {
   label: string;
   value: string | number;
   tone?: MetricTone;
+  className?: string;
 }) {
   const styles = METRIC_CARD_STYLES[tone];
   return (
-    <Card className={styles.card}>
-      <CardContent className="pt-5 pb-5 space-y-1">
-        <p className={`text-sm ${styles.label}`}>{label}</p>
-        <p className={`text-2xl font-semibold tracking-tight tabular-nums ${styles.value}`}>
+    <Card className={`${styles.card} py-3 sm:py-5 ${className}`.trim()}>
+      <CardContent className="space-y-0.5 sm:space-y-1">
+        <p className={`text-[11px] sm:text-sm ${styles.label}`}>{label}</p>
+        <p className={`text-lg sm:text-2xl font-semibold tracking-tight tabular-nums ${styles.value}`}>
           {value}
         </p>
       </CardContent>
@@ -118,36 +120,46 @@ function DashboardContent({ user }: { user: User }) {
       user={user}
       title="Dashboard"
       actions={
-        <>
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
           <Button
             type="button"
             variant="outline"
             size="sm"
+            className="h-8 px-2.5 text-xs flex-1 sm:flex-initial sm:h-9 sm:px-3 sm:text-sm"
             onClick={reload}
             disabled={loading}
           >
-            <RefreshCw className="size-4" />
+            <RefreshCw className="size-3.5 sm:size-4" />
             <span>Refresh</span>
           </Button>
-          <Button asChild variant="outline" size="sm">
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="h-8 px-2.5 text-xs flex-1 sm:flex-initial sm:h-9 sm:px-3 sm:text-sm"
+          >
             <Link href="/products/new">
-              <Plus className="size-4" />
+              <Plus className="size-3.5 sm:size-4" />
               <span>Add product</span>
             </Link>
           </Button>
-          <Button asChild size="sm">
+          <Button
+            asChild
+            size="sm"
+            className="h-8 px-2.5 text-xs flex-1 sm:flex-initial sm:h-9 sm:px-3 sm:text-sm"
+          >
             <Link href="/orders/new">
-              <Plus className="size-4" />
+              <Plus className="size-3.5 sm:size-4" />
               <span>New order</span>
             </Link>
           </Button>
-        </>
+        </div>
       }
     >
       {error ? (
         <Alert variant="destructive">
           <AlertCircle className="size-4" />
-          <AlertDescription className="flex items-center justify-between gap-4 w-full">
+          <AlertDescription className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 w-full">
             <span>{error}</span>
             <Button type="button" variant="outline" size="sm" onClick={reload}>
               Retry
@@ -155,30 +167,31 @@ function DashboardContent({ user }: { user: User }) {
           </AlertDescription>
         </Alert>
       ) : loading || !summary ? (
-        <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-24 w-full" />
+        <div className="space-y-4 sm:space-y-6">
+          <div className="grid gap-2.5 sm:gap-4 grid-cols-2 lg:grid-cols-3">
+            <Skeleton className="h-16 sm:h-24 w-full col-span-2 lg:col-span-1" />
+            <Skeleton className="h-16 sm:h-24 w-full" />
+            <Skeleton className="h-16 sm:h-24 w-full" />
+            <Skeleton className="h-16 sm:h-24 w-full" />
+            <Skeleton className="h-16 sm:h-24 w-full" />
+            <Skeleton className="h-16 sm:h-24 w-full col-span-2 lg:col-span-1" />
           </div>
-          <div className="grid gap-6 lg:grid-cols-12">
-            <Skeleton className="h-64 w-full lg:col-span-5" />
-            <Skeleton className="h-64 w-full lg:col-span-7" />
+          <div className="grid gap-4 sm:gap-6 lg:grid-cols-12">
+            <Skeleton className="h-56 sm:h-64 w-full lg:col-span-5" />
+            <Skeleton className="h-56 sm:h-64 w-full lg:col-span-7" />
           </div>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
           <section
             aria-label="Inventory and order summary"
-            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            className="grid gap-2.5 sm:gap-4 grid-cols-2 lg:grid-cols-3"
           >
             <SummaryMetricCard
               label="Completed sales"
               value={formatMoney(summary.total_sales_amount)}
               tone="forest"
+              className="col-span-2 lg:col-span-1"
             />
             <SummaryMetricCard
               label="Active products"
@@ -204,128 +217,188 @@ function DashboardContent({ user }: { user: User }) {
               label="Low stock alerts"
               value={summary.low_stock_count}
               tone={summary.low_stock_count > 0 ? "alert" : "warm"}
+              className="col-span-2 lg:col-span-1"
             />
           </section>
 
-          <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+          <div className="grid gap-4 sm:gap-6 lg:grid-cols-12 lg:items-start">
             <Card className="lg:col-span-5">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                <CardTitle className="text-base font-semibold">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 sm:pb-2">
+                <CardTitle className="text-sm sm:text-base font-semibold">
                   Low stock products
                 </CardTitle>
-                <Button asChild variant="ghost" size="sm">
+                <Button asChild variant="ghost" size="sm" className="h-7 px-2 text-xs sm:h-8 sm:px-3 sm:text-sm">
                   <Link href="/products">View all</Link>
                 </Button>
               </CardHeader>
               <CardContent>
                 {summary.low_stock_products.length === 0 ? (
-                  <p className="rounded-md border border-dashed py-8 px-4 text-center text-sm text-muted-foreground">
+                  <p className="rounded-lg border border-dashed py-6 px-3 text-center text-xs sm:text-sm text-muted-foreground">
                     All active products are above their low stock thresholds.
                   </p>
                 ) : (
-                  <div className="rounded-md border overflow-x-auto">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Product</TableHead>
-                          <TableHead className="text-right">Stock</TableHead>
-                          <TableHead className="text-right">Min</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {summary.low_stock_products.map((item) => (
-                          <TableRow key={item.id}>
-                            <TableCell>
-                              <Link
-                                href={`/products/${item.id}/edit`}
-                                className="font-medium hover:underline text-foreground"
-                              >
-                                {item.name}
-                              </Link>
-                              <div className="text-xs text-muted-foreground">
-                                <span className="font-mono">{item.sku}</span>{" "}
-                                <span>({item.category_name})</span>
-                              </div>
-                            </TableCell>
-                            <TableCell className="text-right tabular-nums">
-                              <Badge
-                                variant="outline"
-                                className="border-transparent bg-low-stock-bg text-low-stock-fg"
-                              >
-                                {item.quantity_on_hand}
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="text-right tabular-nums text-muted-foreground">
-                              {item.low_stock_threshold}
-                            </TableCell>
+                  <>
+                    <div className="space-y-2 md:hidden">
+                      {summary.low_stock_products.map((item) => (
+                        <Link
+                          key={item.id}
+                          href={`/products/${item.id}/edit`}
+                          className="flex items-center justify-between gap-2.5 rounded-lg border p-2.5 transition-colors duration-150 hover:bg-table-row-hover"
+                        >
+                          <div className="min-w-0">
+                            <p className="font-medium text-xs sm:text-sm text-foreground truncate">
+                              {item.name}
+                            </p>
+                            <p className="text-[11px] text-muted-foreground truncate">
+                              <span className="font-mono">{item.sku}</span> ({item.category_name})
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0 tabular-nums">
+                            <Badge
+                              variant="outline"
+                              className="border-transparent bg-low-stock-bg text-low-stock-fg text-[11px]"
+                            >
+                              {item.quantity_on_hand} / {item.low_stock_threshold}
+                            </Badge>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+
+                    <div className="hidden md:block rounded-lg border overflow-x-auto">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Product</TableHead>
+                            <TableHead className="text-right">Stock</TableHead>
+                            <TableHead className="text-right">Min</TableHead>
                           </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
+                        </TableHeader>
+                        <TableBody>
+                          {summary.low_stock_products.map((item) => (
+                            <TableRow key={item.id}>
+                              <TableCell>
+                                <Link
+                                  href={`/products/${item.id}/edit`}
+                                  className="font-medium hover:underline text-foreground"
+                                >
+                                  {item.name}
+                                </Link>
+                                <div className="text-xs text-muted-foreground">
+                                  <span className="font-mono">{item.sku}</span>{" "}
+                                  <span>({item.category_name})</span>
+                                </div>
+                              </TableCell>
+                              <TableCell className="text-right tabular-nums">
+                                <Badge
+                                  variant="outline"
+                                  className="border-transparent bg-low-stock-bg text-low-stock-fg"
+                                >
+                                  {item.quantity_on_hand}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="text-right tabular-nums text-muted-foreground">
+                                {item.low_stock_threshold}
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </>
                 )}
               </CardContent>
             </Card>
 
             <Card className="lg:col-span-7">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                <CardTitle className="text-base font-semibold">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 sm:pb-2">
+                <CardTitle className="text-sm sm:text-base font-semibold">
                   Recent orders
                 </CardTitle>
-                <Button asChild variant="ghost" size="sm">
+                <Button asChild variant="ghost" size="sm" className="h-7 px-2 text-xs sm:h-8 sm:px-3 sm:text-sm">
                   <Link href="/orders">View all</Link>
                 </Button>
               </CardHeader>
               <CardContent>
                 {summary.recent_orders.length === 0 ? (
-                  <div className="rounded-md border border-dashed py-8 px-4 text-center space-y-3">
-                    <p className="text-sm text-muted-foreground">
+                  <div className="rounded-lg border border-dashed py-6 px-3 text-center space-y-2.5">
+                    <p className="text-xs sm:text-sm text-muted-foreground">
                       No orders placed yet.
                     </p>
-                    <Button asChild variant="outline" size="sm">
+                    <Button asChild variant="outline" size="sm" className="h-8 text-xs">
                       <Link href="/orders/new">Create first order</Link>
                     </Button>
                   </div>
                 ) : (
-                  <div className="rounded-md border overflow-x-auto">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Order</TableHead>
-                          <TableHead>Customer</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead className="text-right">Total</TableHead>
-                          <TableHead className="text-right">Created</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {summary.recent_orders.map((order) => (
-                          <TableRow key={order.id}>
-                            <TableCell className="font-mono text-xs font-medium">
-                              <Link
-                                href={`/orders/${order.id}`}
-                                className="hover:underline text-primary"
-                              >
-                                {order.order_number}
-                              </Link>
-                            </TableCell>
-                            <TableCell className="font-medium">
+                  <>
+                    <div className="space-y-2 md:hidden">
+                      {summary.recent_orders.map((order) => (
+                        <Link
+                          key={order.id}
+                          href={`/orders/${order.id}`}
+                          className="block rounded-lg border p-2.5 space-y-1 transition-colors duration-150 hover:bg-table-row-hover"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-[11px] font-medium text-primary">
+                              {order.order_number}
+                            </span>
+                            <OrderStatusBadge status={order.status} />
+                          </div>
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="font-medium text-xs sm:text-sm text-foreground truncate">
                               {order.customer_name}
-                            </TableCell>
-                            <TableCell>
-                              <OrderStatusBadge status={order.status} />
-                            </TableCell>
-                            <TableCell className="text-right tabular-nums font-medium">
+                            </span>
+                            <span className="font-semibold text-xs sm:text-sm tabular-nums text-foreground shrink-0">
                               {formatMoney(order.total_amount)}
-                            </TableCell>
-                            <TableCell className="text-right text-xs text-muted-foreground whitespace-nowrap">
-                              {formatDateTime(order.created_at)}
-                            </TableCell>
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-muted-foreground">
+                            {formatDateTime(order.created_at)}
+                          </p>
+                        </Link>
+                      ))}
+                    </div>
+
+                    <div className="hidden md:block rounded-lg border overflow-x-auto">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Order</TableHead>
+                            <TableHead>Customer</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead className="text-right">Total</TableHead>
+                            <TableHead className="text-right">Created</TableHead>
                           </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
+                        </TableHeader>
+                        <TableBody>
+                          {summary.recent_orders.map((order) => (
+                            <TableRow key={order.id}>
+                              <TableCell className="font-mono text-xs font-medium">
+                                <Link
+                                  href={`/orders/${order.id}`}
+                                  className="hover:underline text-primary"
+                                >
+                                  {order.order_number}
+                                </Link>
+                              </TableCell>
+                              <TableCell className="font-medium">
+                                {order.customer_name}
+                              </TableCell>
+                              <TableCell>
+                                <OrderStatusBadge status={order.status} />
+                              </TableCell>
+                              <TableCell className="text-right tabular-nums font-medium">
+                                {formatMoney(order.total_amount)}
+                              </TableCell>
+                              <TableCell className="text-right text-xs text-muted-foreground whitespace-nowrap">
+                                {formatDateTime(order.created_at)}
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </>
                 )}
               </CardContent>
             </Card>

@@ -64,7 +64,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-background px-4 py-10">
+    <main className="min-h-screen flex items-center justify-center bg-background px-3 py-6 sm:px-4 sm:py-10">
       <Card className="w-full max-w-sm">
         <CardHeader className="space-y-1">
           <CardTitle className="text-xl font-semibold tracking-tight text-primary">

@@ -99,11 +99,13 @@ function OrderDetailContent({ user }: { user: User }) {
       user={user}
       title={order ? `Order ${order.order_number}` : "Order detail"}
       actions={
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
           {order?.status === "pending" ? (
             <>
               <Button
                 type="button"
+                size="sm"
+                className="h-8 px-2.5 text-xs flex-1 sm:flex-initial sm:h-9 sm:px-3 sm:text-sm"
                 disabled={submittingAction}
                 onClick={() => {
                   setActionError(null);
@@ -115,7 +117,8 @@ function OrderDetailContent({ user }: { user: User }) {
               <Button
                 type="button"
                 variant="outline"
-                className="text-destructive hover:text-destructive"
+                size="sm"
+                className="h-8 px-2.5 text-xs flex-1 sm:flex-initial sm:h-9 sm:px-3 sm:text-sm text-destructive hover:text-destructive"
                 disabled={submittingAction}
                 onClick={() => {
                   setActionError(null);
@@ -126,7 +129,12 @@ function OrderDetailContent({ user }: { user: User }) {
               </Button>
             </>
           ) : null}
-          <Button asChild variant="outline" size="sm">
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="h-8 px-2.5 text-xs sm:h-9 sm:px-3 sm:text-sm"
+          >
             <Link href="/orders">Back to orders</Link>
           </Button>
         </div>
@@ -150,21 +158,21 @@ function OrderDetailContent({ user }: { user: User }) {
           <AlertDescription>{error || "Order not found."}</AlertDescription>
         </Alert>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-              <CardTitle className="text-base font-semibold">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm sm:text-base font-semibold">
                 Order summary
               </CardTitle>
               <OrderStatusBadge status={order.status} />
             </CardHeader>
             <CardContent>
-              <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 text-sm">
-                <div>
+              <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 text-xs sm:text-sm">
+                <div className="min-w-0">
                   <dt className="text-muted-foreground">Customer</dt>
-                  <dd className="mt-1 font-medium">{order.customer_name}</dd>
+                  <dd className="mt-1 font-medium break-words">{order.customer_name}</dd>
                   {order.customer_contact ? (
-                    <dd className="text-xs text-muted-foreground">
+                    <dd className="text-xs text-muted-foreground break-words">
                       {order.customer_contact}
                     </dd>
                   ) : null}
@@ -200,13 +208,43 @@ function OrderDetailContent({ user }: { user: User }) {
           </Card>
 
           <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm sm:text-base font-semibold">
                 Line items
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="rounded-md border overflow-x-auto">
+              <div className="space-y-2.5 md:hidden">
+                {order.items.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-lg border p-3 space-y-1.5 bg-card"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-medium text-sm text-foreground truncate">
+                          {item.product_name}
+                        </p>
+                        <p className="font-mono text-xs text-muted-foreground">
+                          {item.product_sku}
+                        </p>
+                      </div>
+                      <span className="font-semibold text-sm tabular-nums shrink-0">
+                        {formatMoney(item.line_total)}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {item.quantity} × {formatMoney(item.unit_price)}
+                    </p>
+                  </div>
+                ))}
+                <div className="flex items-center justify-between rounded-lg border bg-muted px-3 py-2.5 text-sm font-semibold tabular-nums">
+                  <span>Order total</span>
+                  <span>{formatMoney(order.total_amount)}</span>
+                </div>
+              </div>
+
+              <div className="hidden md:block rounded-lg border overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow>

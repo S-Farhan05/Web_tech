@@ -95,23 +95,23 @@ function OrdersContent({ user }: { user: User }) {
       user={user}
       title="Orders"
       actions={
-        <Button asChild>
+        <Button asChild size="sm" className="w-full sm:w-auto h-8 px-3 text-xs sm:h-9 sm:text-sm">
           <Link href="/orders/new">
-            <Plus className="size-4" />
+            <Plus className="size-3.5 sm:size-4" />
             <span>New order</span>
           </Link>
         </Button>
       }
     >
       <Card>
-        <CardContent className="pt-6 space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <CardContent className="space-y-3 sm:space-y-4">
+          <div className="flex flex-col gap-2 sm:gap-3 sm:flex-row sm:items-center sm:justify-between">
             <form
               onSubmit={handleSearchSubmit}
-              className="flex flex-1 gap-2 max-w-md"
+              className="flex w-full gap-1.5 sm:gap-2 sm:max-w-md"
             >
-              <div className="relative flex-1">
-                <Search className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+              <div className="relative flex-1 min-w-0">
+                <Search className="size-4 text-muted-foreground absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2" />
                 <Input
                   value={searchInput}
                   onChange={(e) => {
@@ -124,10 +124,10 @@ function OrdersContent({ user }: { user: User }) {
                     }
                   }}
                   placeholder="Search by order number or customer"
-                  className="pl-9"
+                  className="pl-8 sm:pl-9 h-8 sm:h-9 text-sm"
                 />
               </div>
-              <Button type="submit" variant="outline">
+              <Button type="submit" variant="outline" size="sm" className="shrink-0 h-8 px-2.5 text-xs sm:h-9 sm:px-3 sm:text-sm">
                 Search
               </Button>
             </form>
@@ -140,7 +140,7 @@ function OrdersContent({ user }: { user: User }) {
                 setStatusFilter(value);
               }}
             >
-              <SelectTrigger className="w-44">
+              <SelectTrigger className="w-full sm:w-44 h-8 sm:h-9 text-xs sm:text-sm">
                 <SelectValue placeholder="All statuses" />
               </SelectTrigger>
               <SelectContent>
@@ -187,7 +187,50 @@ function OrdersContent({ user }: { user: User }) {
             </div>
           ) : (
             <>
-              <div className="rounded-md border overflow-x-auto">
+              <div className="space-y-2 md:hidden">
+                {orders.map((order) => (
+                  <div
+                    key={order.id}
+                    className="rounded-lg border p-3 space-y-1.5 bg-card"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <Link
+                        href={`/orders/${order.id}`}
+                        className="font-mono text-xs font-medium text-primary hover:underline"
+                      >
+                        {order.order_number}
+                      </Link>
+                      <OrderStatusBadge status={order.status} />
+                    </div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-medium text-sm text-foreground truncate">
+                          {order.customer_name}
+                        </p>
+                        {order.customer_contact ? (
+                          <p className="text-[11px] text-muted-foreground truncate">
+                            {order.customer_contact}
+                          </p>
+                        ) : null}
+                      </div>
+                      <span className="font-semibold text-sm tabular-nums text-foreground shrink-0">
+                        {formatMoney(order.total_amount)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px] text-muted-foreground">
+                      <span>
+                        {order.item_count} {order.item_count === 1 ? "item" : "items"},{" "}
+                        {formatDateTime(order.created_at)}
+                      </span>
+                      <Button asChild variant="outline" size="sm" className="h-7 px-2.5 text-xs">
+                        <Link href={`/orders/${order.id}`}>View</Link>
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden md:block rounded-lg border overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -242,15 +285,16 @@ function OrdersContent({ user }: { user: User }) {
                 </Table>
               </div>
 
-              <div className="flex items-center justify-between text-sm text-muted-foreground">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs sm:text-sm text-muted-foreground">
                 <span className="tabular-nums">
                   Showing {startItem} to {endItem} of {total} orders
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between sm:justify-end gap-2">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
+                    className="h-8 px-2.5 text-xs sm:text-sm"
                     disabled={page <= 1}
                     onClick={() => {
                       setLoading(true);
@@ -266,6 +310,7 @@ function OrdersContent({ user }: { user: User }) {
                     type="button"
                     variant="outline"
                     size="sm"
+                    className="h-8 px-2.5 text-xs sm:text-sm"
                     disabled={page >= totalPages}
                     onClick={() => {
                       setLoading(true);
